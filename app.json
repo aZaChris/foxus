@@ -1,45 +1,35 @@
 {
   "expo": {
-    "name": "focusflow",
-    "slug": "focusflow",
+    "name": "Expo Supabase Boilerplate",
+    "slug": "expo-supabase-boilerplate",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0a0a12"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yourname.boilerplate"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#0a0a12"
       },
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
-      ],
-      "package": "com.azachris.focusflow"
+      "package": "com.yourname.boilerplate"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "focusflow",
+    "scheme": "boilerplate",
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      [
-        "expo-av",
-        {
-          "microphonePermission": "Consenti a FocusFlow di registrare l'audio del tuo diario."
-        }
-      ],
+      "expo-font",
       [
         "expo-build-properties",
         {
@@ -47,12 +37,12 @@
             "kotlinVersion": "1.9.25"
           }
         }
-      ],
-      "./plugins/focus-widget.js",
-      "expo-font"
+      ]
     ],
     "extra": {
-      "router": {},
+      "router": {
+        "origin": false
+      },
       "eas": {
         "projectId": "5cd03c3b-62cf-48cc-a5f9-40e0ad76522a"
       }
