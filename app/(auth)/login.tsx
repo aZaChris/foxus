@@ -33,6 +33,10 @@ export default function LoginScreen() {
     if (error) {
       Alert.alert('Errore di Accesso', error.message);
     } else {
+      // Registra per le notifiche push al login
+      const { registerForPushNotificationsAsync } = require('../../lib/notifications');
+      registerForPushNotificationsAsync().catch(console.error);
+      
       // Reindirizza alla schermata principale in caso di successo
       router.replace('/(tabs)/today');
     }

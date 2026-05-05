@@ -26,8 +26,12 @@ export default function RegisterScreen() {
     if (error) {
       Alert.alert('Errore', error.message);
     } else {
-      Alert.alert('Successo', 'Controlla la tua email per il link di conferma!');
-      router.back();
+      // Registra per le notifiche push
+      const { registerForPushNotificationsAsync } = require('../../lib/notifications');
+      registerForPushNotificationsAsync().catch(console.error);
+
+      Alert.alert('Successo', 'Account creato! Controlla la tua email per il link di conferma (se abilitato).');
+      router.replace('/(tabs)/today');
     }
     setLoading(false);
   }

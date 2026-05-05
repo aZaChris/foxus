@@ -1,53 +1,81 @@
 import { Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { supabase } from './supabase';
 
-const isExpoGoAndroid = Constants.appOwnership === 'expo' && Platform.OS === 'android';
+// Configura come gestire le notifiche quando l'app è in primo piano
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
 
 /**
- * Richiede i permessi per le notifiche.
+ * Registra il dispositivo per le notifiche push e salva il token su Supabase.
  */
-export async function requestNotificationPermissions() {
-  if (isExpoGoAndroid) return true;
+export async function registerForPushNotificationsAsync() {
+  let token;
 
-  try {
-    const Notifications = require('expo-notifications');
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    return finalStatus === 'granted';
-  } catch (e) {
-    return false;
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', {
+      name: 'default',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#FF231F7C',
+    });
   }
+
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+  
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
+  }
+  
+  if (finalStatus !== 'granted') {
+    console.log('Failed to get push token for push notification!');
+    return;
+  }
+
+  // Ottieni il token Expo
+  try {
+    const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+    if (!projectId) {
+      console.warn("Project ID not found. Push notifications might not work in development without EAS setup.");
+    }
+    
+    token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+    console.log("Expo Push Token:", token);
+
+    // Salva il token su Supabase se l'utente è loggato
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user && token) {
+      const { error } = await supabase
+        .from('profiles')
+        .update({ expo_push_token: token })
+        .eq('id', user.id);
+        
+      if (error) console.error("Error saving push token to Supabase:", error);
+    }
+  } catch (e) {
+    console.error("Error getting push token:", e);
+  }
+
+  return token;
 }
 
 /**
- * Aggiorna la notifica permanente nel blocco schermo.
+ * Richiede i permessi per le notifiche (helper generico).
  */
-export async function updateLockScreenNotification(enabled: boolean) {
-  try {
-    const Notifications = require('expo-notifications');
-    if (!enabled) {
-      await Notifications.cancelAllScheduledNotificationsAsync();
-      return;
-    }
-
-    await Notifications.setNotificationChannelAsync('focusflow-timeline', {
-      name: 'FocusFlow Timeline',
-      importance: Notifications.AndroidImportance.MAX,
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-      sound: undefined,
-    });
-
-    await Notifications.presentNotificationAsync({
-      title: "FocusFlow Timeline • LIVE",
-      body: "La tua giornata è iniziata. Tocca per vedere i progressi.",
-      sticky: true,
-      identifier: 'timeline-sticky',
-    });
-  } catch (e) {
-    console.warn("Errore notifiche native:", e);
+export async function requestNotificationPermissions() {
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
   }
+  return finalStatus === 'granted';
 }
