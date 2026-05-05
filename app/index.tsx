@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { supabase } from '../lib/supabase';
-import { colors } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 /**
  * Index (Entry Point): Gestisce il reindirizzamento iniziale.
@@ -10,27 +10,30 @@ import { colors } from '../constants/theme';
  */
 export default function Index() {
   const router = useRouter();
+  const { theme } = useTheme();
 
   useEffect(() => {
-    checkUser();
+    // Piccolo delay per assicurarsi che il tema sia caricato e per evitare flash troppo rapidi
+    const timer = setTimeout(() => {
+      checkUser();
+    }, 500);
+    
+    return () => clearTimeout(timer);
   }, []);
 
   async function checkUser() {
-    // 1. Controlla la sessione corrente
     const { data: { session } } = await supabase.auth.getSession();
 
     if (session) {
-      // Utente già loggato -> Vai alla dashboard
       router.replace('/(tabs)/today');
     } else {
-      // Nessuna sessione -> Vai al login
       router.replace('/(auth)/login');
     }
   }
 
   return (
-    <View style={styles.container}>
-      <ActivityIndicator size="large" color={colors.accent} />
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <ActivityIndicator size="large" color={theme.colors.primary} />
     </View>
   );
 }
@@ -38,7 +41,6 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.bg,
     justifyContent: 'center',
     alignItems: 'center',
   },

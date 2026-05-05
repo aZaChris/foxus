@@ -83,10 +83,16 @@ export default function LoginScreen() {
         <Text style={styles.guestButtonText}>Accedi come Ospite (Dev Mode)</Text>
       </TouchableOpacity>
 
-      {/* Link per passare alla registrazione */}
-      <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-        <Text style={styles.link}>Non hai un account? Registrati</Text>
-      </TouchableOpacity>
+      {/* Link per passare alla registrazione o recupero password */}
+      <View style={styles.footerLinks}>
+        <TouchableOpacity onPress={() => router.push('/(auth)/forgot-password')}>
+          <Text style={[styles.link, { color: colors.textMuted }]}>Hai dimenticato la password?</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
+          <Text style={styles.link}>Non hai un account? Registrati</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -151,5 +157,9 @@ const styles = StyleSheet.create({
     textAlign: 'center', 
     marginTop: 25, 
     textDecorationLine: 'underline' 
+  },
+  footerLinks: {
+    marginTop: 20,
+    gap: 10,
   }
 });

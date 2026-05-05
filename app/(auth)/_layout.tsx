@@ -9,8 +9,8 @@ export default function AuthLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       {/* Schermata di accesso */}
       <Stack.Screen name="login" />
-      {/* Schermata di registrazione (se presente) */}
       <Stack.Screen name="register" />
+      <Stack.Screen name="forgot-password" />
     </Stack>
   );
 }
