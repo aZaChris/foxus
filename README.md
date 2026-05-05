@@ -4,11 +4,11 @@ FocusFlow è un'applicazione per la gestione quotidiana e il benessere mentale, 
 
 ## ✨ Caratteristiche Principali
 
-- **Diario Vocale AI**: Registra i tuoi pensieri e lascia che l'AI generi riassunti automatici.
-- **Mood Tracking**: Traccia il tuo stato emotivo durante il giorno con un'interfaccia intuitiva.
-- **Timeline Canvas**: Una visualizzazione grafica degli eventi e dei compiti della giornata.
-- **Supporto Freemium/Pro**: Integrazione con RevenueCat per la gestione degli abbonamenti.
-- **Autenticazione Sicura**: Gestita tramite Supabase.
+- **Timeline Canvas Gigante**: Una visualizzazione grafica massiva (350px) degli eventi con testi ad alta leggibilità, sincronizzata in tempo reale.
+- **Widget Android "Always-On"**: Widget per la Home/Lockscreen che mostra l'attività in corso e la prossima imminente, mantenendosi sincronizzato tramite WorkManager.
+- **Diario Vocale Interattivo**: Registra i tuoi pensieri e correggi la trascrizione in tempo reale grazie a un'area di testo editabile prima del salvataggio.
+- **Guided Flow per Widget**: Sistema di onboarding guidato con pinning automatico per Android 8+.
+- **Autenticazione & Sync**: Gestita tramite Supabase per dati e sessioni utente.
 
 ## 🛠 Tech Stack
 
