@@ -3,6 +3,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../context/ThemeContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 /**
  * Index (Entry Point): Gestisce il reindirizzamento iniziale.
@@ -22,6 +23,15 @@ export default function Index() {
   }, []);
 
   async function checkUser() {
+    // 1. Controlla l'onboarding
+    const onboardingComplete = await AsyncStorage.getItem('onboarding_complete');
+    
+    if (onboardingComplete !== 'true') {
+      router.replace('/onboarding');
+      return;
+    }
+
+    // 2. Controlla la sessione
     const { data: { session } } = await supabase.auth.getSession();
 
     if (session) {
