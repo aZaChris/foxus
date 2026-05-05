@@ -1,67 +1,95 @@
-# FocusFlow 🧠
+# React Native + Expo + Supabase Boilerplate
 
-FocusFlow è un'applicazione per la gestione quotidiana e il benessere mentale, progettata specificamente per supportare le persone con ADHD (o chiunque desideri una maggiore chiarezza mentale). Combina un diario vocale basato su AI, un sistema di tracciamento del mood e una timeline interattiva per visualizzare la propria giornata.
+![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![RevenueCat](https://img.shields.io/badge/RevenueCat-ffb600?style=for-the-badge&logo=revenuecat&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 
-## ✨ Caratteristiche Principali
+A premium, production-ready boilerplate to jumpstart your mobile app development. This starter kit includes everything you need to build, scale, and monetize your app in record time.
 
-- **Timeline Canvas Gigante**: Una visualizzazione grafica massiva (350px) degli eventi con testi ad alta leggibilità, sincronizzata in tempo reale.
-- **Widget Android "Always-On"**: Widget per la Home/Lockscreen che mostra l'attività in corso e la prossima imminente, mantenendosi sincronizzato tramite WorkManager.
-- **Diario Vocale Interattivo**: Registra i tuoi pensieri e correggi la trascrizione in tempo reale grazie a un'area di testo editabile prima del salvataggio.
-- **Guided Flow per Widget**: Sistema di onboarding guidato con pinning automatico per Android 8+.
-- **Autenticazione & Sync**: Gestita tramite Supabase per dati e sessioni utente.
+## 🚀 What's Included
+
+- **Authentication**: Fully functional Login, Register, and Password Reset flows powered by Supabase Auth.
+- **Dynamic Theming**: Centralized theme system with support for Light and Dark modes, including an automatic system preference detection.
+- **Onboarding Flow**: A beautiful, swipeable onboarding experience to welcome your users.
+- **Push Notifications**: Pre-configured setup with Expo Notifications, including push token registration and Supabase integration.
+- **In-App Purchases**: RevenueCat integration ready to go for monetization.
+- **Navigation**: Modern routing using Expo Router (Stack and Tab-based navigation).
+- **Secure Storage**: Session persistence using `expo-secure-store`.
+- **UI Kit**: Reusable, themed components (Button, Input, Card) to maintain consistency.
 
 ## 🛠 Tech Stack
 
-- **Frontend**: React Native, Expo (SDK 51+), Expo Router.
-- **Backend**: Supabase (Database & Auth).
-- **AI**: OpenAI (Whisper per trascrizione, GPT per riassunti). *Nota: Attualmente l'integrazione è simulata (mocked) nel codice per facilitare lo sviluppo senza consumare crediti API.*
-- **Pagamenti**: RevenueCat.
-- **Grafica**: React Native Skia, Reanimated.
+- **Framework**: [Expo](https://expo.dev/) (SDK 52+)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Backend**: [Supabase](https://supabase.com/) (Auth, Database, Storage)
+- **Navigation**: [Expo Router](https://docs.expo.dev/router/introduction/)
+- **Styling**: React Native StyleSheet with dynamic context-based theming
+- **Animations**: [React Native Reanimated](https://www.reanimated2.com/)
+- **Monetization**: [RevenueCat](https://www.revenuecat.com/)
 
-## 🚀 Guida all'Avvio
+## 🏁 Getting Started
 
-### 1. Prerequisiti
-- Node.js installato.
-- Expo CLI (`npm install -g expo-cli`).
-- Account Supabase, OpenAI e RevenueCat.
-
-### 2. Installazione
-Clona il repository e installa le dipendenze:
+### 1. Clone and Install
 ```bash
+git clone <your-repo-url>
+cd expo-supabase-boilerplate
 npm install
 ```
 
-### 3. Configurazione
-Crea un file `.env` nella root del progetto partendo da `.env.example`:
-```bash
-cp .env.example .env
-```
-Inserisci le tue chiavi API nel file `.env`.
-
-### 4. Avvio in Sviluppo
-Per testare con le funzionalità native (come RevenueCat o Skia), si consiglia l'uso di **Development Builds**:
-```bash
-# Per Android
-npx expo run:android
-
-# Per iOS
-npx expo run:ios
-```
-Altrimenti, per lo sviluppo rapido delle UI:
-```bash
-npm start
+### 2. Configure Environment Variables
+Create a `.env` file in the root directory and add your Supabase credentials:
+```env
+EXPO_PUBLIC_SUPABASE_URL=your_supabase_url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-## 📂 Struttura del Progetto
+### 3. Supabase Setup
+- Create a new project on [Supabase](https://supabase.com/).
+- Run the following SQL in the Supabase SQL Editor to create a `profiles` table:
+```sql
+create table profiles (
+  id uuid references auth.users on delete cascade not null primary key,
+  updated_at timestamp with time zone,
+  username text unique,
+  full_name text,
+  avatar_url text,
+  expo_push_token text,
+  constraint username_length check (char_length(username) >= 3)
+);
 
-- `app/`: Contiene le rotte dell'applicazione (Expo Router).
-- `components/`: Componenti UI riutilizzabili suddivisi per funzionalità.
-- `constants/`: Temi, colori e costanti globali.
-- `lib/`: Configurazioni di servizi esterni (Supabase, RevenueCat).
-- `assets/`: Immagini, font e icone.
+-- Set up Row Level Security (RLS)
+alter table profiles enable row level security;
+create policy "Public profiles are viewable by everyone." on profiles for select using (true);
+create policy "Users can insert their own profile." on profiles for insert with check (auth.uid() = id);
+create policy "Users can update own profile." on profiles for update using (auth.uid() = id);
+```
 
-## 🤝 Contribuire
-Il progetto è in fase di sviluppo attivo. Sentiti libero di aprire issue o pull request per suggerimenti e miglioramenti.
+### 4. RevenueCat Setup
+Update `lib/revenuecat.ts` with your API keys for iOS and Android.
 
----
-Creato con ❤️ per aiutare a focalizzarsi su ciò che conta davvero.
+### 5. Run the App
+```bash
+npx expo start
+```
+
+## 📂 Folder Structure
+
+```text
+├── app/               # Expo Router screens and layouts
+│   ├── (auth)/        # Authentication flow (Login, Register, Forgot Password)
+│   ├── (tabs)/        # Main app navigation (Home, Settings)
+│   ├── onboarding/    # Initial user onboarding slides
+│   ├── _layout.tsx    # Root layout with providers
+│   └── index.tsx      # Entry point and routing logic
+├── components/        # Reusable UI components
+│   └── ui/            # Core UI kit (Button, Input, Card)
+├── constants/         # Theme definitions and constants
+├── context/           # React Context providers (Theming)
+├── hooks/             # Custom React hooks
+├── lib/               # Third-party service configurations (Supabase, Notifications, RevenueCat)
+└── assets/            # Static assets (images, fonts)
+```
+
+## 📄 License
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
