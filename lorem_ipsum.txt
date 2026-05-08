@@ -1,0 +1,41 @@
+class PokechiTrainer:
+    def __init__(self, name):
+        self.name = name
+        self.xp = 0
+        self.level = 0
+        self.forms = ["Pokéball", "Charmander", "Charmeleon", "Charizard"]
+
+    def gain_xp(self, amount):
+        self.xp += amount
+        print(f"Hai guadagnato {amount} XP! Totale: {self.xp}")
+        self.check_evolution()
+
+    def get_required_xp(self):
+        if self.level == 0: return 500
+        if self.level == 1: return 1000
+        if self.level == 2: return 2000
+        return 2000 + (self.level - 2) * 50
+
+    def check_evolution(self):
+        req = self.get_required_xp()
+        if self.xp >= req:
+            self.level += 1
+            form_name = self.forms[self.level] if self.level < len(self.forms) else f"Livello {self.level}"
+            print("\n" + "="*40)
+            print(f"✨ COSA?! Il tuo Pokechi si sta evolvendo!")
+            print(f"Il tuo Pokechi è ora di Livello {self.level}: {form_name}!")
+            print("="*40 + "\n")
+            self.xp -= req  # Reset XP dopo l'evoluzione (o tieni l'eccesso)
+
+# Simulazione della sessione di coding
+trainer = PokechiTrainer("Christian")
+
+# Scrittura di 500 keystrokes (1 XP l'uno)
+for _ in range(500):
+    trainer.gain_xp(1)
+
+# Salvataggio file (2 XP l'uno)
+for _ in range(250):
+    trainer.gain_xp(2)
+
+print(f"Stato Finale: Livello {trainer.level}, XP Residui: {trainer.xp}")

@@ -14,7 +14,7 @@ class FocusWidgetModule : Module() {
     Name("FocusWidget")
 
     Function("updateWidget") { activitiesJson: String ->
-      val context = appContext.reactContext ?: return@Function
+      val context = appContext.reactContext ?: return@Function Unit
       
       // 1. Salvataggio dati
       val prefs = context.getSharedPreferences("FocusFlowWidget", Context.MODE_PRIVATE)
@@ -38,10 +38,11 @@ class FocusWidgetModule : Module() {
         ExistingPeriodicWorkPolicy.KEEP,
         workRequest
       )
+      Unit
     }
 
     Function("requestPinAppWidget") {
-      val context = appContext.reactContext ?: return@Function
+      val context = appContext.reactContext ?: return@Function Unit
       val appWidgetManager = AppWidgetManager.getInstance(context)
       val myProvider = ComponentName(context, TimelineWidgetProvider::class.java)
 
@@ -50,6 +51,7 @@ class FocusWidgetModule : Module() {
           appWidgetManager.requestPinAppWidget(myProvider, null, null)
         }
       }
+      Unit
     }
   }
 }
