@@ -1,0 +1,4 @@
+# husky's core.hooksPath overrides the global ~/.config/git/hooks, so call the vault sync here
+s="$HOME/.config/git/obsidian_sync.py"
+[ -f "$s" ] && { python3 "$s" || echo "obsidian_sync: vault non aggiornato" >&2; }
+exit 0
